@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev.lumenmp.client.duration.DurationAdapter;
 import dev.lumenmp.client.instant.InstantAdapter;
+import dev.lumenmp.client.locale.LocaleAdapter;
 import dev.lumenmp.client.profile.ProfileService;
 import dev.lumenmp.client.profile.ProfileServiceImpl;
 import dev.lumenmp.client.rank.RankService;
@@ -19,6 +20,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 
 public final class LumenClient {
 
@@ -60,6 +62,7 @@ public final class LumenClient {
         final Gson gson = new GsonBuilder()
                 .registerTypeAdapter(Instant.class, new InstantAdapter().nullSafe())
                 .registerTypeAdapter(Duration.class, new DurationAdapter().nullSafe())
+                .registerTypeAdapter(Locale.class, new LocaleAdapter().nullSafe())
                 .create();
 
         final Retrofit retrofit = new Retrofit.Builder()
