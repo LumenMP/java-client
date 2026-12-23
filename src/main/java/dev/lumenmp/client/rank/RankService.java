@@ -1,5 +1,7 @@
 package dev.lumenmp.client.rank;
 
+import dev.lumenmp.client.rank.type.RankType;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -16,4 +18,6 @@ public interface RankService {
     List<Rank> findRanksByOwner(final UUID owner);
 
     List<Rank> findActiveRanksByOwner(final UUID owner);
+
+    RankType findPrimaryRankTypeByOwner(final UUID owner);
 }

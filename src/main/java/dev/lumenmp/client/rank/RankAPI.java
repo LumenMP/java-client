@@ -1,5 +1,6 @@
 package dev.lumenmp.client.rank;
 
+import dev.lumenmp.client.rank.type.RankType;
 import retrofit2.Call;
 import retrofit2.http.*;
 
@@ -22,4 +23,7 @@ interface RankAPI {
 
     @GET("/api/ranks/owner/{owner}/active")
     Call<List<Rank>> findActiveRanksByOwner(final @Path("owner") UUID owner);
+
+    @GET("/api/ranks/owner/{owner}/primary")
+    Call<RankType> findPrimaryRankTypeByOwner(final @Path("owner") UUID owner);
 }

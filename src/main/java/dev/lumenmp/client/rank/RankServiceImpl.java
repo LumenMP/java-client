@@ -1,6 +1,7 @@
 package dev.lumenmp.client.rank;
 
 import dev.lumenmp.client.call.Calls;
+import dev.lumenmp.client.rank.type.RankType;
 import retrofit2.Retrofit;
 
 import java.time.Duration;
@@ -39,5 +40,10 @@ public final class RankServiceImpl implements RankService {
     @Override
     public List<Rank> findActiveRanksByOwner(final UUID owner) {
         return Calls.executeRequired(this.api.findActiveRanksByOwner(owner));
+    }
+
+    @Override
+    public RankType findPrimaryRankTypeByOwner(final UUID owner) {
+        return Calls.executeRequired(this.api.findPrimaryRankTypeByOwner(owner));
     }
 }
