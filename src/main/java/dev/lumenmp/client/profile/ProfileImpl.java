@@ -1,6 +1,7 @@
 package dev.lumenmp.client.profile;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 final class ProfileImpl implements Profile {
@@ -12,6 +13,8 @@ final class ProfileImpl implements Profile {
     private int hostingTickets;
     private int coins;
 
+    private Locale locale;
+
     private Instant createdAt;
 
     ProfileImpl() {}
@@ -21,6 +24,7 @@ final class ProfileImpl implements Profile {
         this.name = profile.name();
         this.hostingTickets = profile.hostingTickets();
         this.coins = profile.coins();
+        this.locale = profile.locale();
         this.createdAt = profile.createdAt();
     }
 
@@ -57,6 +61,16 @@ final class ProfileImpl implements Profile {
     @Override
     public void coins(final int coins) {
         this.coins = coins;
+    }
+
+    @Override
+    public Locale locale() {
+        return this.locale;
+    }
+
+    @Override
+    public void locale(final Locale locale) {
+        this.locale = locale;
     }
 
     @Override

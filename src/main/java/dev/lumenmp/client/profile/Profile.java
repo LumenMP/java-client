@@ -4,6 +4,7 @@ import com.google.gson.annotations.JsonAdapter;
 import dev.lumenmp.common.identifier.Identifiable;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 @JsonAdapter(ProfileAdapter.class)
@@ -23,6 +24,10 @@ public interface Profile extends Identifiable<UUID> {
     int coins();
 
     void coins(final int coins);
+
+    Locale locale();
+
+    void locale(final Locale locale);
 
     Instant createdAt();
 }
