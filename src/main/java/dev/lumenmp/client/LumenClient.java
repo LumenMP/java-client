@@ -10,6 +10,8 @@ import dev.lumenmp.client.rank.RankService;
 import dev.lumenmp.client.rank.RankServiceImpl;
 import dev.lumenmp.client.rank.type.RankTypeService;
 import dev.lumenmp.client.rank.type.RankTypeServiceImpl;
+import dev.lumenmp.client.server.ServerService;
+import dev.lumenmp.client.server.ServerServiceImpl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import retrofit2.Retrofit;
@@ -26,6 +28,7 @@ public final class LumenClient {
     private final ProfileService profileService;
     private final RankService rankService;
     private final RankTypeService rankTypeService;
+    private final ServerService serverService;
 
     public LumenClient(final String url, final String apiKey) {
         this(url, apiKey, DEFAULT_PROFILE_CACHE_DURATION, DEFAULT_RANK_TYPE_CACHE_DURATION);
@@ -69,6 +72,7 @@ public final class LumenClient {
         this.profileService = new ProfileServiceImpl(retrofit, profileCacheDuration);
         this.rankService = new RankServiceImpl(retrofit);
         this.rankTypeService = new RankTypeServiceImpl(retrofit, rankTypeCacheDuration);
+        this.serverService = new ServerServiceImpl(retrofit);
     }
 
     public ProfileService profileService() {
@@ -81,5 +85,9 @@ public final class LumenClient {
 
     public RankTypeService rankTypeService() {
         return this.rankTypeService;
+    }
+
+    public ServerService serverService() {
+        return this.serverService;
     }
 }
