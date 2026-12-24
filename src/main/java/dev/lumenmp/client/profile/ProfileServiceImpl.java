@@ -19,13 +19,20 @@ public final class ProfileServiceImpl implements ProfileService {
 
     @Override
     public Profile createRequest(final UUID id, final String name) {
-        return this.cached(Calls.executeRequired(this.api.createProfile(new ProfileCreationRequest(id, name))));
+        try {
+            return Calls.executeRequired(this.api.createProfile(new ProfileCreationRequest(id, name)));
+        } finally {
+            this.cache.invalidate(id);
+        }
     }
 
     @Override
     public Profile saveProfile(final Profile profile) {
-        this.cache.remove(profile.id());
-        return this.cached(Calls.executeRequired(this.api.saveProfile(profile)));
+        try {
+            return Calls.executeRequired(this.api.saveProfile(profile));
+        } finally {
+            this.cache.invalidate(profile.id());
+        }
     }
 
     @Override
@@ -34,7 +41,9 @@ public final class ProfileServiceImpl implements ProfileService {
         if (cached != null) {
             return Optional.of(cached);
         }
-        return Optional.ofNullable(Calls.execute(this.api.findProfileById(uniqueId))).map(this::cached);
+
+        final long version = this.cache.version();
+        return this.cached(Calls.execute(this.api.findProfileById(uniqueId)), version);
     }
 
     @Override
@@ -43,11 +52,23 @@ public final class ProfileServiceImpl implements ProfileService {
         if (cached != null) {
             return Optional.of(cached);
         }
-        return Optional.ofNullable(Calls.execute(this.api.findProfileByName(name))).map(this::cached);
+
+        final long version = this.cache.version();
+        return this.cached(Calls.execute(this.api.findProfileByName(name)), version);
     }
 
-    private Profile cached(final Profile profile) {
-        this.cache.insert(profile);
-        return profile;
+    public void invalidate(final UUID id) {
+        this.cache.invalidate(id);
+    }
+
+    public void invalidateAll() {
+        this.cache.clear();
+    }
+
+    private Optional<Profile> cached(final Profile profile, final long version) {
+        if (profile != null) {
+            this.cache.insert(profile, version);
+        }
+        return Optional.ofNullable(profile);
     }
 }

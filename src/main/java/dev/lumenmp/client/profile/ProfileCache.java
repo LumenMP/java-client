@@ -1,6 +1,6 @@
 package dev.lumenmp.client.profile;
 
-import dev.lumenmp.common.cache.Cache;
+import dev.lumenmp.client.cache.InvalidatingCache;
 import dev.lumenmp.common.identifier.Identifiable;
 
 import java.time.Duration;
@@ -9,24 +9,30 @@ import java.util.UUID;
 
 final class ProfileCache {
 
-    private final Cache<UUID, Profile> profiles;
-    private final Cache<String, NameEntry> names;
+    private final InvalidatingCache<UUID, Profile> profiles;
+    private final InvalidatingCache<String, NameEntry> names;
 
     ProfileCache(final Duration duration) {
-        this.profiles = new Cache<>(duration);
-        this.names = new Cache<>(duration);
+        this.profiles = new InvalidatingCache<>(duration);
+        this.names = new InvalidatingCache<>(duration);
     }
 
-    void insert(final Profile profile) {
-        this.profiles.purge();
-        this.names.purge();
-
-        this.profiles.insert(new ProfileImpl(profile));
-        this.names.insert(new NameEntry(key(profile.name()), profile.id()));
+    long version() {
+        return this.profiles.version();
     }
 
-    void remove(final UUID id) {
-        this.profiles.remove(id);
+    void insert(final Profile profile, final long fetchedVersion) {
+        this.profiles.insert(new ProfileImpl(profile), fetchedVersion);
+        this.names.insert(new NameEntry(key(profile.name()), profile.id()), this.names.version());
+    }
+
+    void invalidate(final UUID id) {
+        this.profiles.invalidate(id);
+    }
+
+    void clear() {
+        this.profiles.clear();
+        this.names.clear();
     }
 
     Profile find(final UUID id) {
