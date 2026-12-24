@@ -9,4 +9,6 @@ public interface ServerService {
     void remove(final String name);
 
     List<GameServer> findAll();
+
+    void onChange(final Runnable listener);
 }
