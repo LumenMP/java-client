@@ -30,6 +30,7 @@ public final class ServiceUpdater implements EventHandler {
         this.profiles.invalidateAll();
         this.rankTypes.invalidateAll();
         this.ranks.synced(true);
+        this.servers.invalidateAllPlayers();
         this.servers.notifyChange();
     }
 
@@ -49,6 +50,7 @@ public final class ServiceUpdater implements EventHandler {
                 this.ranks.invalidateAll();
             }
             case "servers.changed" -> this.servers.notifyChange();
+            case "server-players.changed" -> this.servers.notifyPlayersChange(subject);
             default -> {}
         }
     }

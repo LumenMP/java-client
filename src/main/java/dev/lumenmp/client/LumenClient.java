@@ -31,6 +31,7 @@ public final class LumenClient implements AutoCloseable {
     private static final Duration DEFAULT_RANK_TYPE_CACHE_DURATION = Duration.ofMinutes(1);
 
     private static final Duration RANK_CACHE_DURATION = Duration.ofMinutes(1);
+    private static final Duration SERVER_PLAYERS_CACHE_DURATION = Duration.ofSeconds(5);
 
     private final ProfileService profileService;
     private final RankService rankService;
@@ -94,7 +95,7 @@ public final class LumenClient implements AutoCloseable {
         final var profiles = new ProfileServiceImpl(retrofit, profileCacheDuration);
         final var ranks = new RankServiceImpl(retrofit, RANK_CACHE_DURATION);
         final var rankTypes = new RankTypeServiceImpl(retrofit, rankTypeCacheDuration);
-        final var servers = new ServerServiceImpl(retrofit);
+        final var servers = new ServerServiceImpl(retrofit, SERVER_PLAYERS_CACHE_DURATION);
         this.profileService = profiles;
         this.rankService = ranks;
         this.rankTypeService = rankTypes;
