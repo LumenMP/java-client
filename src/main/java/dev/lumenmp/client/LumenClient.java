@@ -3,6 +3,8 @@ package dev.lumenmp.client;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev.lumenmp.client.duration.DurationAdapter;
+import dev.lumenmp.client.event.EventSubscriber;
+import dev.lumenmp.client.event.ServiceUpdater;
 import dev.lumenmp.client.instant.InstantAdapter;
 import dev.lumenmp.client.locale.LocaleAdapter;
 import dev.lumenmp.client.profile.ProfileService;
@@ -18,27 +20,44 @@ import okhttp3.Request;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
+import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 
-public final class LumenClient {
+public final class LumenClient implements AutoCloseable {
 
     private static final Duration DEFAULT_PROFILE_CACHE_DURATION = Duration.ofMinutes(1);
-    private static final Duration DEFAULT_RANK_TYPE_CACHE_DURATION = Duration.ofMinutes(30);
+    private static final Duration DEFAULT_RANK_TYPE_CACHE_DURATION = Duration.ofMinutes(1);
+
+    private static final Duration RANK_CACHE_DURATION = Duration.ofMinutes(1);
 
     private final ProfileService profileService;
     private final RankService rankService;
     private final RankTypeService rankTypeService;
     private final ServerService serverService;
+    private final EventSubscriber eventSubscriber;
 
     public LumenClient(final String url, final String apiKey) {
-        this(url, apiKey, DEFAULT_PROFILE_CACHE_DURATION, DEFAULT_RANK_TYPE_CACHE_DURATION);
+        this(url, apiKey, null);
+    }
+
+    public LumenClient(final String url, final String apiKey, final String redisUrl) {
+        this(url, apiKey, redisUrl, DEFAULT_PROFILE_CACHE_DURATION, DEFAULT_RANK_TYPE_CACHE_DURATION);
     }
 
     public LumenClient(
             final String url,
             final String apiKey,
+            final Duration profileCacheDuration,
+            final Duration rankTypeCacheDuration) {
+        this(url, apiKey, null, profileCacheDuration, rankTypeCacheDuration);
+    }
+
+    public LumenClient(
+            final String url,
+            final String apiKey,
+            final String redisUrl,
             final Duration profileCacheDuration,
             final Duration rankTypeCacheDuration) {
         if (!profileCacheDuration.isPositive()) {
@@ -72,10 +91,23 @@ public final class LumenClient {
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .build();
 
-        this.profileService = new ProfileServiceImpl(retrofit, profileCacheDuration);
-        this.rankService = new RankServiceImpl(retrofit);
-        this.rankTypeService = new RankTypeServiceImpl(retrofit, rankTypeCacheDuration);
-        this.serverService = new ServerServiceImpl(retrofit);
+        final var profiles = new ProfileServiceImpl(retrofit, profileCacheDuration);
+        final var ranks = new RankServiceImpl(retrofit, RANK_CACHE_DURATION);
+        final var rankTypes = new RankTypeServiceImpl(retrofit, rankTypeCacheDuration);
+        final var servers = new ServerServiceImpl(retrofit);
+        this.profileService = profiles;
+        this.rankService = ranks;
+        this.rankTypeService = rankTypes;
+        this.serverService = servers;
+
+        if (redisUrl == null || redisUrl.isBlank()) {
+            this.eventSubscriber = null;
+            return;
+        }
+
+        this.eventSubscriber = new EventSubscriber(
+                URI.create(redisUrl), new ServiceUpdater(profiles, ranks, rankTypes, servers));
+        this.eventSubscriber.start();
     }
 
     public ProfileService profileService() {
@@ -92,5 +124,12 @@ public final class LumenClient {
 
     public ServerService serverService() {
         return this.serverService;
+    }
+
+    @Override
+    public void close() {
+        if (this.eventSubscriber != null) {
+            this.eventSubscriber.close();
+        }
     }
 }
