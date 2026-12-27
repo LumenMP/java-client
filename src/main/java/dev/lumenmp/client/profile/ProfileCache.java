@@ -10,7 +10,7 @@ import java.util.UUID;
 final class ProfileCache {
 
     private final InvalidatingCache<UUID, Profile> profiles;
-    private final InvalidatingCache<String, NameEntry> names;
+    private final InvalidatingCache<String, NameKeyEntry> names;
     private final InvalidatingCache<String, DiscordEntry> discordIds;
 
     ProfileCache(final Duration duration) {
@@ -29,7 +29,7 @@ final class ProfileCache {
 
     void insert(final Profile profile, final long fetchedVersion) {
         this.profiles.insert(new ProfileImpl(profile), fetchedVersion);
-        this.names.insert(new NameEntry(key(profile.name()), profile.id()), this.names.version());
+        this.names.insert(new NameKeyEntry(key(profile.name()), profile.id()), this.names.version());
         profile.discordId()
                 .ifPresent(discordId ->
                         this.discordIds.insert(new DiscordEntry(discordId, profile.id()), this.discordIds.version()));
@@ -51,7 +51,7 @@ final class ProfileCache {
     }
 
     Profile find(final String name) {
-        final NameEntry entry = this.names.find(key(name));
+        final NameKeyEntry entry = this.names.find(key(name));
         if (entry == null) {
             return null;
         }
@@ -70,7 +70,7 @@ final class ProfileCache {
         return profile != null && profile.discordId().filter(discordId::equals).isPresent() ? profile : null;
     }
 
-    private record NameEntry(String id, UUID profileId) implements Identifiable<String> {}
+    private record NameKeyEntry(String id, UUID profileId) implements Identifiable<String> {}
 
     private record DiscordEntry(String id, UUID profileId) implements Identifiable<String> {}
 }
