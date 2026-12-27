@@ -28,4 +28,13 @@ public final class DiscordLinkServiceImpl implements DiscordLinkService {
         this.profileService.invalidate(profile.id());
         return profile;
     }
+
+    @Override
+    public Profile unlink(final UUID profileId) {
+        try {
+            return Calls.executeRequired(this.api.unlink(profileId));
+        } finally {
+            this.profileService.invalidate(profileId);
+        }
+    }
 }
