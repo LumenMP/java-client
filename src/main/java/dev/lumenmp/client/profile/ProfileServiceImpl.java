@@ -36,6 +36,15 @@ public final class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
+    public Profile recordLogin(final UUID id) {
+        try {
+            return Calls.executeRequired(this.api.recordLogin(id));
+        } finally {
+            this.cache.invalidate(id);
+        }
+    }
+
+    @Override
     public Optional<Profile> findProfileById(final UUID uniqueId) {
         final Profile cached = this.cache.find(uniqueId);
         if (cached != null) {

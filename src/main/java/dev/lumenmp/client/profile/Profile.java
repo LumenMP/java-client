@@ -37,5 +37,7 @@ public interface Profile extends Identifiable<UUID> {
 
     Instant createdAt();
 
+    Optional<Instant> lastLogin();
+
     List<NameEntry> nameHistory();
 }

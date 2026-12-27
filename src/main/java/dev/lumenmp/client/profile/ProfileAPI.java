@@ -13,6 +13,9 @@ interface ProfileAPI {
     @PUT("/api/profiles")
     Call<Profile> saveProfile(final @Body Profile profile);
 
+    @POST("/api/profiles/{id}/logins")
+    Call<Profile> recordLogin(final @Path("id") UUID id);
+
     @GET("/api/profiles/{id}")
     Call<Profile> findProfileById(final @Path("id") UUID id);
 

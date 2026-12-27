@@ -9,6 +9,8 @@ public interface ProfileService {
 
     Profile saveProfile(final Profile profile);
 
+    Profile recordLogin(final UUID id);
+
     Optional<Profile> findProfileById(final UUID uniqueId);
 
     Optional<Profile> findProfileByName(final String name);

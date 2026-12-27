@@ -19,6 +19,7 @@ final class ProfileImpl implements Profile {
     private Locale locale;
 
     private Instant createdAt;
+    private Instant lastLogin;
 
     private List<NameEntry> nameHistory = List.of();
 
@@ -32,6 +33,7 @@ final class ProfileImpl implements Profile {
         this.coins = profile.coins();
         this.locale = profile.locale();
         this.createdAt = profile.createdAt();
+        this.lastLogin = profile.lastLogin().orElse(null);
         this.nameHistory = profile.nameHistory();
     }
 
@@ -93,6 +95,11 @@ final class ProfileImpl implements Profile {
     @Override
     public Instant createdAt() {
         return this.createdAt;
+    }
+
+    @Override
+    public Optional<Instant> lastLogin() {
+        return Optional.ofNullable(this.lastLogin);
     }
 
     @Override
