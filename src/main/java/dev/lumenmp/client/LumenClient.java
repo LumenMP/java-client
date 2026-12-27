@@ -110,8 +110,8 @@ public final class LumenClient implements AutoCloseable {
             return;
         }
 
-        this.eventSubscriber = new EventSubscriber(
-                URI.create(redisUrl), new ServiceUpdater(profiles, ranks, rankTypes, servers));
+        this.eventSubscriber =
+                new EventSubscriber(URI.create(redisUrl), new ServiceUpdater(profiles, ranks, rankTypes, servers));
         this.eventSubscriber.start();
     }
 

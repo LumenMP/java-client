@@ -2,12 +2,7 @@ package dev.lumenmp.client.rank.type;
 
 import dev.lumenmp.common.identifier.Identifiable;
 
-public record RankType(
-        String id,
-        int weight,
-        boolean unlimitedHostingTickets,
-        boolean visible,
-        boolean staff)
+public record RankType(String id, int weight, boolean unlimitedHostingTickets, boolean visible, boolean staff)
         implements Identifiable<String> {
 
     public String nameKey() {
