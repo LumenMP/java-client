@@ -4,6 +4,7 @@ import dev.lumenmp.client.call.Calls;
 import retrofit2.Retrofit;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +33,15 @@ public final class ProfileServiceImpl implements ProfileService {
             return Calls.executeRequired(this.api.saveProfile(profile));
         } finally {
             this.cache.invalidate(profile.id());
+        }
+    }
+
+    @Override
+    public Profile updateLocale(final UUID id, final Locale locale) {
+        try {
+            return Calls.executeRequired(this.api.updateLocale(id, new LocaleUpdateRequest(locale)));
+        } finally {
+            this.cache.invalidate(id);
         }
     }
 

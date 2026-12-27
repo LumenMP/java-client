@@ -13,6 +13,9 @@ interface ProfileAPI {
     @PUT("/api/profiles")
     Call<Profile> saveProfile(final @Body Profile profile);
 
+    @PUT("/api/profiles/{id}/locale")
+    Call<Profile> updateLocale(final @Path("id") UUID id, final @Body LocaleUpdateRequest request);
+
     @POST("/api/profiles/{id}/logins")
     Call<Profile> recordLogin(final @Path("id") UUID id);
 
