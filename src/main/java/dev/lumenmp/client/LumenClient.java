@@ -6,6 +6,8 @@ import dev.lumenmp.client.duration.DurationAdapter;
 import dev.lumenmp.client.event.EventSubscriber;
 import dev.lumenmp.client.event.ServiceUpdater;
 import dev.lumenmp.client.instant.InstantAdapter;
+import dev.lumenmp.client.link.DiscordLinkService;
+import dev.lumenmp.client.link.DiscordLinkServiceImpl;
 import dev.lumenmp.client.locale.LocaleAdapter;
 import dev.lumenmp.client.profile.ProfileService;
 import dev.lumenmp.client.profile.ProfileServiceImpl;
@@ -34,6 +36,7 @@ public final class LumenClient implements AutoCloseable {
     private static final Duration SERVER_PLAYERS_CACHE_DURATION = Duration.ofSeconds(5);
 
     private final ProfileService profileService;
+    private final DiscordLinkService discordLinkService;
     private final RankService rankService;
     private final RankTypeService rankTypeService;
     private final ServerService serverService;
@@ -97,6 +100,7 @@ public final class LumenClient implements AutoCloseable {
         final var rankTypes = new RankTypeServiceImpl(retrofit, rankTypeCacheDuration);
         final var servers = new ServerServiceImpl(retrofit, SERVER_PLAYERS_CACHE_DURATION);
         this.profileService = profiles;
+        this.discordLinkService = new DiscordLinkServiceImpl(retrofit, profiles);
         this.rankService = ranks;
         this.rankTypeService = rankTypes;
         this.serverService = servers;
@@ -113,6 +117,10 @@ public final class LumenClient implements AutoCloseable {
 
     public ProfileService profileService() {
         return this.profileService;
+    }
+
+    public DiscordLinkService discordLinkService() {
+        return this.discordLinkService;
     }
 
     public RankService rankService() {

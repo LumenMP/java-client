@@ -5,6 +5,7 @@ import dev.lumenmp.common.identifier.Identifiable;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @JsonAdapter(ProfileAdapter.class)
@@ -16,6 +17,10 @@ public interface Profile extends Identifiable<UUID> {
     String name();
 
     void name(final String name);
+
+    Optional<String> discordId();
+
+    void discordId(final String discordId);
 
     int hostingTickets();
 

@@ -12,4 +12,6 @@ public interface ProfileService {
     Optional<Profile> findProfileById(final UUID uniqueId);
 
     Optional<Profile> findProfileByName(final String name);
+
+    Optional<Profile> findProfileByDiscordId(final String discordId);
 }

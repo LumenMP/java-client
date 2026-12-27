@@ -57,6 +57,17 @@ public final class ProfileServiceImpl implements ProfileService {
         return this.cached(Calls.execute(this.api.findProfileByName(name)), version);
     }
 
+    @Override
+    public Optional<Profile> findProfileByDiscordId(final String discordId) {
+        final Profile cached = this.cache.findByDiscordId(discordId);
+        if (cached != null) {
+            return Optional.of(cached);
+        }
+
+        final long version = this.cache.version();
+        return this.cached(Calls.execute(this.api.findProfileByDiscordId(discordId)), version);
+    }
+
     public void invalidate(final UUID id) {
         this.cache.invalidate(id);
     }

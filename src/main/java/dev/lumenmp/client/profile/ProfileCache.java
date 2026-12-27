@@ -11,10 +11,16 @@ final class ProfileCache {
 
     private final InvalidatingCache<UUID, Profile> profiles;
     private final InvalidatingCache<String, NameEntry> names;
+    private final InvalidatingCache<String, DiscordEntry> discordIds;
 
     ProfileCache(final Duration duration) {
         this.profiles = new InvalidatingCache<>(duration);
         this.names = new InvalidatingCache<>(duration);
+        this.discordIds = new InvalidatingCache<>(duration);
+    }
+
+    private static String key(final String name) {
+        return name.toLowerCase(Locale.ROOT);
     }
 
     long version() {
@@ -24,6 +30,9 @@ final class ProfileCache {
     void insert(final Profile profile, final long fetchedVersion) {
         this.profiles.insert(new ProfileImpl(profile), fetchedVersion);
         this.names.insert(new NameEntry(key(profile.name()), profile.id()), this.names.version());
+        profile.discordId()
+                .ifPresent(discordId ->
+                        this.discordIds.insert(new DiscordEntry(discordId, profile.id()), this.discordIds.version()));
     }
 
     void invalidate(final UUID id) {
@@ -33,6 +42,7 @@ final class ProfileCache {
     void clear() {
         this.profiles.clear();
         this.names.clear();
+        this.discordIds.clear();
     }
 
     Profile find(final UUID id) {
@@ -50,9 +60,17 @@ final class ProfileCache {
         return profile != null && key(profile.name()).equals(entry.id()) ? profile : null;
     }
 
-    private static String key(final String name) {
-        return name.toLowerCase(Locale.ROOT);
+    Profile findByDiscordId(final String discordId) {
+        final DiscordEntry entry = this.discordIds.find(discordId);
+        if (entry == null) {
+            return null;
+        }
+
+        final Profile profile = this.find(entry.profileId());
+        return profile != null && profile.discordId().filter(discordId::equals).isPresent() ? profile : null;
     }
 
     private record NameEntry(String id, UUID profileId) implements Identifiable<String> {}
+
+    private record DiscordEntry(String id, UUID profileId) implements Identifiable<String> {}
 }

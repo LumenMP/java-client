@@ -18,4 +18,7 @@ interface ProfileAPI {
 
     @GET("/api/profiles/name/{name}")
     Call<Profile> findProfileByName(final @Path("name") String name);
+
+    @GET("/api/profiles/discord/{discordId}")
+    Call<Profile> findProfileByDiscordId(final @Path("discordId") String discordId);
 }

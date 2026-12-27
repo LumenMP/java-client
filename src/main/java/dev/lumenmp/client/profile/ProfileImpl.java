@@ -2,6 +2,7 @@ package dev.lumenmp.client.profile;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 final class ProfileImpl implements Profile {
@@ -9,6 +10,7 @@ final class ProfileImpl implements Profile {
     private UUID id;
 
     private String name;
+    private String discordId;
 
     private int hostingTickets;
     private int coins;
@@ -22,6 +24,7 @@ final class ProfileImpl implements Profile {
     ProfileImpl(final Profile profile) {
         this.id = profile.id();
         this.name = profile.name();
+        this.discordId = profile.discordId().orElse(null);
         this.hostingTickets = profile.hostingTickets();
         this.coins = profile.coins();
         this.locale = profile.locale();
@@ -41,6 +44,16 @@ final class ProfileImpl implements Profile {
     @Override
     public void name(final String name) {
         this.name = name;
+    }
+
+    @Override
+    public Optional<String> discordId() {
+        return Optional.ofNullable(this.discordId);
+    }
+
+    @Override
+    public void discordId(final String discordId) {
+        this.discordId = discordId;
     }
 
     @Override
